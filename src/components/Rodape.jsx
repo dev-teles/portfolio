@@ -7,8 +7,8 @@ const cardsContatos = [
     img: "/assets/sociais/github.png",
     alt: "github",
     topico: "Github",
-    contato: "dev-lucasteles",
-    link: "https://github.com/dev-lucasteles"
+    contato: "dev-teles",
+    link: "https://github.com/dev-teles"
   },
   {
     img: "/assets/sociais/email.png",
