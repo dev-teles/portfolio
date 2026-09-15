@@ -15,7 +15,7 @@ const cards = [
       "API RESTful",
       "Postman (Testes de API)"
     ],
-    linkRepo: "https://github.com/dev-lucasteles/cadastro-usuario-CRUD"
+    linkRepo: "https://github.com/dev-teles/cadastro-usuario-CRUD"
   },
   {
     img: "/assets/projetos/totemMais.png",
@@ -29,7 +29,7 @@ const cards = [
       "MySQL",
       "JPA / Hibernate"
     ],
-    linkRepo: "https://github.com/dev-lucasteles/totem-autoatendimento"
+    linkRepo: "https://github.com/dev-teles/totem-autoatendimento"
   },
   {
     img: "/assets/projetos/gerenciadorDeEstoque.png",
@@ -43,7 +43,7 @@ const cards = [
       "Numpy",
       "SQLite3"
     ],
-    linkRepo: "https://github.com/dev-lucasteles/sistema-gerenciamento-de-materiais"
+    linkRepo: "https://github.com/dev-teles/sistema-gerenciamento-de-materiais"
   }
 ];
 
