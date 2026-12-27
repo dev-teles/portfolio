@@ -1,165 +1,119 @@
-import React, { useState } from 'react';
-import CardsProjetos from './cards-projetos';
-import FadeInSection from './FadeInSection';
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { projetos } from '../data/conteudo';
 
-const cards = [
-  {
-    img: "/assets/projetos/cadastroCRUD.png",
-    alt: "projeto1",
-    title: "Cadastro Usuário - CRUD",
-    subtitle: "API RESTful simples para gerenciamento de usuários, desenvolvida em Java com o framework Spring Boot",
-    description: "Uma API RESTful completa para o gerenciamento de usuários. Permite realizar as operações de CRUD (Create, Read, Update, Delete) de forma segura e estruturada.",
-    tools: [
-      "Java",
-      "Spring Boot",
-      "API RESTful",
-      "Postman (Testes de API)"
-    ],
-    linkRepo: "https://github.com/dev-teles/cadastro-usuario-CRUD"
-  },
-  {
-    img: "/assets/projetos/totemMais.png",
-    alt: "projeto2",
-    title: "Totem de suporte",
-    subtitle: "Totem de atendimento para abertura de chamados desenvolvido em Java com o framework Spring Boot, utilizando o banco de dados MySQL.",
-    description: "Sistema focado no autoatendimento corporativo ou cliente final, permitindo a abertura e acompanhamento de chamados de suporte técnico diretamente por um totem interativo.",
-    tools: [
-      "Java",
-      "Spring Boot",
-      "MySQL",
-      "JPA / Hibernate"
-    ],
-    linkRepo: "https://github.com/dev-teles/totem-autoatendimento"
-  },
-  {
-    img: "/assets/projetos/gerenciadorDeEstoque.png",
-    alt: "projeto3",
-    title: "Sistema de gerenciamento de materiais",
-    subtitle: "Sistema CRUD desenvolvido em Python com o framework matplotlib, numpy e banco de dados SQLite3.",
-    description: "Aplicação desktop/terminal voltada para a gestão e controle de estoque de materiais. Conta com visualização de dados e armazenamento local leve.",
-    tools: [
-      "Python",
-      "Matplotlib",
-      "Numpy",
-      "SQLite3"
-    ],
-    linkRepo: "https://github.com/dev-teles/sistema-gerenciamento-de-materiais"
-  }
-];
+/** Posição na página sem contar as animações em andamento. */
+function topoNaPagina(elemento) {
+  let y = 0;
+  for (let e = elemento; e; e = e.offsetParent) y += e.offsetTop;
+  return y;
+}
 
-export default function Projetos() {
-  const [projetoSelecionado, setProjetoSelecionado] = useState(null);
-  const fecharModal = () => setProjetoSelecionado(null);
+const mola = { type: 'spring', stiffness: 260, damping: 32 };
+
+function Projeto({ projeto, aberto, aoClicar }) {
+  const { id, nome, resumo, problema, solucao, tecnologias, imagem, codigo } = projeto;
 
   return (
-    // 1. Fundo da seção: bg-gray-100 para claro, dark:bg-gray-950 para escuro
-    <section id="projetos" className="bg-gray-100 dark:bg-gray-950 py-12 md:py-20 relative transition-colors duration-300">
-      <FadeInSection>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-8 md:mb-12">
-
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-2 transition-colors duration-300">Projetos</h1>
-
-            <h2 className="text-base sm:text-lg text-red-700 dark:text-red-400 font-medium px-2 transition-colors duration-300">
-              Esses são os projetos que eu estou desenvolvendo:
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 lg:gap-12 items-stretch justify-items-center">
-            {cards.map((card) => (
-              <CardsProjetos
-                key={card.title}
-                title={card.title}
-                img={card.img}
-                alt={card.alt}
-                subtitle={card.subtitle}
-                onClick={() => setProjetoSelecionado(card)}
-              />
-            ))}
-          </div>
-        </div>
-      </FadeInSection>
-
-      {/* MODAL */}
-      {projetoSelecionado && (
-        <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/80 p-4 backdrop-blur-sm transition-opacity overflow-y-auto"
-          onClick={fecharModal}
-        >
-          <div 
-            className="relative w-full max-w-5xl rounded-lg bg-white dark:bg-[#121214] p-6 sm:p-8 shadow-2xl flex flex-col md:flex-row gap-8 my-8 transition-colors duration-300"
-            onClick={(e) => e.stopPropagation()} 
-          >
+    <motion.li layout="position" transition={mola} className="border-t border-linha py-6 sm:py-8">
+      <div className={`projeto ${aberto ? 'projeto-aberto' : ''}`}>
+        <motion.div layout="position" transition={mola} className="projeto-topo">
+          <h3 className="titulo text-4xl sm:text-6xl">
             <button
-              onClick={fecharModal}
-              className="absolute top-4 right-4 text-[#552c92] hover:text-[#3b1d68] dark:text-[#9f7aea] dark:hover:text-[#b794f4] transition-colors z-10"
-              aria-label="Fechar modal"
+              type="button"
+              aria-expanded={aberto}
+              aria-controls={aberto ? `detalhes-${id}` : undefined}
+              onClick={aoClicar}
+              className="projeto-botao cursor-pointer text-left"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              {nome}
+              <span aria-hidden="true" className="projeto-sinal" />
             </button>
+          </h3>
+          <p className="mt-2 max-w-[48ch] text-lg text-suave">{resumo}</p>
+        </motion.div>
 
-            <div className="w-full md:w-3/5 flex flex-col">
-              <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-md overflow-hidden min-h-[250px] mb-6 flex items-center justify-center transition-colors duration-300">
-                {projetoSelecionado.img ? (
-                  <img
-                    src={projetoSelecionado.img}
-                    alt={projetoSelecionado.alt}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-gray-500">Imagem não disponível</span>
-                )}
+        {imagem && (
+          <motion.img
+            layout
+            transition={mola}
+            src={imagem.src}
+            width={imagem.largura}
+            height={imagem.altura}
+            alt={`Tela do projeto ${nome}`}
+            loading="lazy"
+            className="projeto-imagem"
+          />
+        )}
+
+        <AnimatePresence initial={false} mode="popLayout">
+          {aberto && (
+            <motion.div
+              key="detalhes"
+              id={`detalhes-${id}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { delay: 0.12 } }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
+              className="projeto-detalhes"
+            >
+              <dl className="space-y-5">
+                <div>
+                  <dt className="font-semibold text-destaque">Problema</dt>
+                  <dd className="mt-1 max-w-[60ch]">{problema}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-destaque">Solução</dt>
+                  <dd className="mt-1 max-w-[60ch]">{solucao}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-destaque">Feito com</dt>
+                  <dd className="mt-1">{tecnologias.join(', ')}</dd>
+                </div>
+              </dl>
+              <div className="mt-6 flex flex-wrap gap-3">
+                {codigo.map(({ rotulo, url }) => (
+                  <a key={url} href={url} target="_blank" rel="noreferrer" className="botao">
+                    {rotulo}
+                  </a>
+                ))}
               </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.li>
+  );
+}
 
-              <div className="flex flex-wrap gap-3 mt-auto">
-                {projetoSelecionado.linkProjeto && (
-                  <a href={projetoSelecionado.linkProjeto} target="_blank" rel="noopener noreferrer" 
-                    className="bg-[#552c92] hover:bg-[#6b3bb8] text-white text-sm font-semibold py-2.5 px-4 rounded-md transition-colors text-center flex-grow sm:flex-grow-0">
-                    Acessar projeto
-                  </a>
-                )}
-                {projetoSelecionado.linkRepo && (
-                  <a href={projetoSelecionado.linkRepo} target="_blank" rel="noopener noreferrer" 
-                    className="bg-red-700 hover:bg-red-400 text-white text-sm font-semibold py-2.5 px-4 rounded-md transition-colors text-center flex-grow sm:flex-grow-0">
-                    Acessar repositório
-                  </a>
-                )}
-                {projetoSelecionado.linkLinkedin && (
-                  <a href={projetoSelecionado.linkLinkedin} target="_blank" rel="noopener noreferrer" 
-                    className="bg-[#552c92] hover:bg-[#6b3bb8] text-white text-sm font-semibold py-2.5 px-4 rounded-md transition-colors text-center flex-grow sm:flex-grow-0">
-                    Ver post no Linkedin
-                  </a>
-                )}
-              </div>
-            </div>
+export default function Projetos() {
+  const [aberto, setAberto] = useState(projetos[0].id);
 
-            <div className="w-full md:w-2/5 flex flex-col pt-2 md:pt-0">
-              <h3 className="text-3xl font-bold text-red-700 mb-4 pr-6">
-                {projetoSelecionado.title}
-              </h3>
-              <p className="text-gray-700 dark:text-gray-300 text-sm mb-6 leading-relaxed transition-colors duration-300">
-                {projetoSelecionado.description || projetoSelecionado.subtitle}
-              </p>
+  // Fechar o projeto de cima encurta a página: a rolagem compensa para o título clicado não sair do lugar.
+  const alternar = (id, botao) => {
+    const antes = topoNaPagina(botao);
+    flushSync(() => setAberto((atual) => (atual === id ? null : id)));
+    window.scrollBy({ top: topoNaPagina(botao) - antes, behavior: 'instant' });
+  };
 
-              <p className="text-gray-700 dark:text-gray-300 text-sm mb-4 transition-colors duration-300">
-                Esse projeto foi desenvolvido com as seguintes ferramentas:
-              </p>
-            
-              <ul className="text-gray-700 dark:text-gray-300 text-sm mb-8 space-y-1.5 flex-grow transition-colors duration-300">
-                {projetoSelecionado.tools ? (
-                  projetoSelecionado.tools.map((tool, index) => (
-                    <li key={index}>• {tool}</li>
-                  ))
-                ) : (
-                  <li>• Ferramentas não detalhadas</li>
-                )}
-                </ul>
-            </div>
-          </div>
-        </div>
-      )}
+  return (
+    <section id="projetos" className="faixa py-20 sm:py-28">
+      <h2 className="titulo text-6xl sm:text-8xl">Projetos</h2>
+      <p className="mt-4 mb-12 max-w-[52ch] text-lg text-suave">
+        O problema, a solução e o código de cada um. As telas usam dados fictícios.
+      </p>
+      <LayoutGroup>
+        <ul className="border-b border-linha [overflow-anchor:none]">
+          {projetos.map((p) => (
+            <Projeto
+              key={p.id}
+              projeto={p}
+              aberto={aberto === p.id}
+              aoClicar={(e) => alternar(p.id, e.currentTarget)}
+            />
+          ))}
+        </ul>
+      </LayoutGroup>
     </section>
   );
 }

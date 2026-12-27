@@ -1,28 +1,39 @@
-# Portfólio Pessoal | Lucas Teles de Sousa
+# Portfólio de Lucas Teles
 
-Este é o repositório do meu portfólio web pessoal, desenvolvido para apresentar minha trajetória profissional, conhecimentos técnicos e projetos práticos. Sou estudante de Engenharia de Software e atuo como Estagiário de Suporte de TI, aliando minha base operacional de infraestrutura à resolução de problemas no desenvolvimento de software.
+Site pessoal com meus projetos, tecnologias e trajetória. A página abre imprimindo um ticket de suporte em 3D, inspirado no [totem de autoatendimento](https://github.com/dev-teles/totem-autoatendimento) que criei: dá para escrever um chamado, ver o ticket sair e puxar o papel.
 
-## Estrutura e Funcionalidades
+No ar em https://portfolio-ten-ruby-2qon53x10s.vercel.app/
 
-O projeto é uma Single Page Application (SPA) totalmente responsiva, contendo as seguintes seções:
+## Como rodar
 
-* **Sobre Mim:** Introdução sobre minha carreira e transição da área de suporte para o desenvolvimento.
-* **Tecnologias:** Demonstração das linguagens e ferramentas com as quais trabalho.
-* **Projetos:** Uma galeria interativa de aplicações que venho desenvolvendo, contando com modais informativos, listagem de tecnologias e links diretos para os repositórios.
-* **Experiências:** Linha do tempo detalhando minhas atuações profissionais.
-* **Contatos:** Links diretos para meu GitHub, LinkedIn, E-mail e WhatsApp.
+```bash
+npm install
+npm run dev
+```
 
-## Tecnologias Utilizadas no Portfólio
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Inicia o ambiente de desenvolvimento |
+| `npm test` | Testa a física do papel, as regras do ticket e o conteúdo |
+| `npm run lint` | Verifica o código |
+| `npm run build` | Gera a versão final em `dist` |
 
-* **React.js:** Biblioteca JavaScript para construção da interface baseada em componentes.
-* **Tailwind CSS:** Framework CSS utilitário utilizado para toda a estilização, animações e responsividade.
-* **React Type Animation:** Utilizado para o efeito de digitação dinâmico e contínuo no cabeçalho de apresentação.
-* **Intersection Observer API:** Lógica de visualização customizada (`FadeInSection`) para animar os componentes à medida que o usuário rola a página.
+## Onde mudar cada coisa
 
-## Projetos em Destaque
+| Arquivo | Conteúdo |
+| --- | --- |
+| `src/data/conteudo.js` | Projetos, tecnologias, trajetória e links |
+| `src/ticket/` | Ticket: física, desenho, versão 3D e versão plana |
+| `api/chamado.js` | Envio do chamado por e-mail |
+| `src/components/` | Seções da página |
+| `src/index.css` | Cores, tipografia e layout |
 
-Alguns dos principais projetos integrados e explicados neste portfólio:
+## Feito com
 
-1. **Cadastro Usuário - CRUD:** API RESTful desenvolvida em Java com o framework Spring Boot para gerenciamento de usuários.
-2. **Totem de Suporte:** Sistema de autoatendimento para abertura de chamados utilizando Java, Spring Boot, MySQL e JPA/Hibernate.
-3. **Sistema de Gerenciamento de Materiais:** Aplicação desktop focada em gestão de estoque desenvolvida em Python com banco de dados SQLite3.
+React, Tailwind CSS, Motion, React Three Fiber e Vite.
+
+O 3D só é baixado em computadores. Celulares, navegadores sem WebGL e quem prefere menos movimento recebem o ticket plano. O chamado só sai do navegador se o visitante clicar em enviar.
+
+## Envio dos chamados
+
+`api/chamado.js` roda na Vercel e envia o chamado por e-mail com o [Resend](https://resend.com). Copie `.env.example` para `.env.local` e preencha para testar com `npm run dev`. Na Vercel, cadastre as mesmas variáveis em Settings > Environment Variables e publique de novo.

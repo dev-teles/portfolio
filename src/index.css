@@ -1,2 +1,262 @@
 @import "tailwindcss";
-@config "../tailwind.config.js";
+@import "@fontsource-variable/archivo/standard.css";
+@import "@fontsource/sometype-mono/latin-600.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --marca: #c4161c;
+  --fundo: #ffffff;
+  --painel: #f3f3f4;
+  --texto: #000000;
+  --suave: #56565b;
+  --linha: #c9c9cd;
+  --destaque: #b01218;
+  color-scheme: light;
+}
+
+.dark {
+  --marca: #560d18;
+  --fundo: #24070d;
+  --painel: #300b13;
+  --texto: #fdf1f1;
+  --suave: #d3aeb2;
+  --linha: #6a2733;
+  --destaque: #ff9a94;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-marca: var(--marca);
+  --color-fundo: var(--fundo);
+  --color-painel: var(--painel);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-linha: var(--linha);
+  --color-destaque: var(--destaque);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+  }
+  body {
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  :focus-visible {
+    outline: 3px solid;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .faixa {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  /* Condensada e pesada, como o modo de altura dupla das impressoras térmicas. */
+  .titulo {
+    font-weight: 800;
+    font-stretch: 66%;
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .pular {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 30;
+    padding: 0.75rem 1rem;
+    background: #fff;
+    color: #000;
+    transform: translateY(-200%);
+  }
+  .pular:focus {
+    transform: none;
+  }
+
+  .botao {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    padding-inline: 1.25rem;
+    border: 2px solid var(--texto);
+    border-radius: 2px;
+    background: var(--texto);
+    color: var(--fundo);
+    outline-color: var(--texto); /* o texto do botão tem a cor da página: o foco sumiria */
+    font-weight: 600;
+  }
+  .botao:hover {
+    background: transparent;
+    color: var(--texto);
+  }
+  .botao-claro,
+  .botao-vazado {
+    outline-color: #fff;
+  }
+  .botao-claro {
+    border-color: #fff;
+    background: #fff;
+    color: #000;
+  }
+  .botao-vazado {
+    border-color: #fff;
+    background: transparent;
+    color: #fff;
+  }
+  .botao-claro:hover {
+    color: #fff;
+  }
+  .botao-vazado:hover {
+    background: #fff;
+    color: #000;
+  }
+
+  /* Abertura */
+  .abertura {
+    overflow: clip;
+  }
+  .abertura input {
+    outline-color: #fff;
+  }
+  .abertura-grade {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 2.5rem 3.5rem;
+  }
+  @media (min-width: 900px) {
+    .abertura-grade {
+      grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2rem 1rem;
+      min-height: min(calc(100svh - 4.25rem), 54rem);
+      padding-block: 2rem 3rem;
+    }
+    .abertura-texto {
+      align-self: center;
+    }
+    .abertura-ticket {
+      position: relative;
+      grid-area: 1 / 2 / 3 / 3;
+      min-height: 34rem;
+      margin-block: -2rem -3rem;
+      margin-inline: -16rem; /* folga para o papel puxado não ser cortado */
+    }
+    .abertura-form {
+      position: relative;
+      z-index: 1;
+    }
+    .abertura-ticket > * {
+      position: absolute !important;
+      inset: 0;
+    }
+    .abertura-ticket > .ticket-plano {
+      top: 5rem;
+    }
+  }
+
+  .ticket-plano {
+    width: min(100%, 21rem);
+    margin-inline: auto;
+  }
+  .ticket-plano-impressora {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 3.5rem;
+    border-radius: 0.6rem;
+    background: #1d1d1f;
+    box-shadow: inset 0 -0.45rem 0 #8d9094;
+  }
+  .ticket-plano-saida {
+    overflow: hidden;
+    padding-inline: 1.75rem;
+  }
+  .ticket-plano-saida canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Projetos: miniatura ao lado; aberto, a imagem cresce no lugar. */
+  .projeto {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .projeto-imagem {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--linha);
+    border-radius: 2px;
+  }
+  .projeto-botao::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .projeto-aberto .projeto-botao::after {
+    content: none;
+  }
+  .projeto-botao:hover {
+    color: var(--destaque);
+  }
+  .projeto-sinal {
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-left: 0.35em;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 16% no-repeat,
+      linear-gradient(currentColor, currentColor) center / 16% 100% no-repeat;
+    transition: transform 0.25s;
+  }
+  .projeto-aberto .projeto-sinal {
+    background: linear-gradient(currentColor, currentColor) center / 100% 16% no-repeat;
+  }
+  @media (min-width: 768px) {
+    .projeto {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      align-items: center;
+      gap: 2rem;
+    }
+    .projeto:not(.projeto-aberto) .projeto-imagem {
+      height: 8.5rem;
+      object-fit: cover;
+      object-position: top left;
+    }
+    .projeto-aberto {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .projeto-aberto .projeto-topo {
+      grid-column: 1 / -1;
+    }
+    .projeto-aberto .projeto-imagem ~ .projeto-detalhes {
+      grid-column: 2;
+    }
+  }
+}
+
+/* Troca de tema: o tema novo abre em círculo por cima do antigo. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
