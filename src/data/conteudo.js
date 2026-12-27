@@ -77,6 +77,9 @@ export const tecnologias = [
 export const usadaEm = (tecnologia) =>
   projetos.filter((p) => p.tecnologias.includes(tecnologia)).map((p) => p.nome);
 
+/** Se duas tecnologias aparecem juntas em algum projeto. */
+export const usadasJuntas = (a, b) => projetos.some((p) => p.tecnologias.includes(a) && p.tecnologias.includes(b));
+
 export const trajetoria = [
   {
     cargo: 'Estagiário de suporte de TI',

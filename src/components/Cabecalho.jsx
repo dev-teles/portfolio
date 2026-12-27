@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { temaEscuro, trocarTema } from './tema';
 
 const secoes = [
@@ -10,13 +10,46 @@ const secoes = [
 
 export default function Cabecalho() {
   const [escuro, setEscuro] = useState(temaEscuro);
+  const [atual, setAtual] = useState(null);
+  const marca = useRef(null);
+
+  // Vale a seção que cruza o meio da tela.
+  useEffect(() => {
+    const observador = new IntersectionObserver(
+      (entradas) =>
+        entradas.forEach((e) => {
+          const href = `#${e.target.id}`;
+          setAtual((antes) => (e.isIntersecting ? href : antes === href ? null : antes));
+        }),
+      { rootMargin: '-45% 0px -54%' },
+    );
+    secoes.forEach(([href]) => observador.observe(document.querySelector(href)));
+    return () => observador.disconnect();
+  }, []);
+
+  // A marca desliza até o link da seção atual.
+  useEffect(() => {
+    const posicionar = () => {
+      const link = marca.current.parentElement.querySelector('[aria-current]');
+      const visivel = Boolean(link?.offsetWidth);
+      marca.current.style.opacity = visivel ? 1 : 0;
+      if (!visivel) return;
+      marca.current.style.width = `${link.offsetWidth}px`;
+      marca.current.style.height = `${link.offsetHeight}px`;
+      marca.current.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
+    };
+    posicionar();
+    addEventListener('resize', posicionar);
+    return () => removeEventListener('resize', posicionar);
+  }, [atual]);
 
   return (
     <header className="sticky top-0 z-20 bg-marca text-white">
       <div className="faixa flex items-center justify-between gap-4 py-3">
-        <nav aria-label="Seções" className="-mx-2 flex flex-wrap text-[0.95rem] sm:text-base">
+        <nav aria-label="Seções" className="relative -mx-2 flex flex-wrap text-[0.95rem] sm:text-base">
+          <span ref={marca} aria-hidden="true" className="marca-menu" />
           {secoes.map(([href, nome]) => (
-            <a key={href} href={href} className={`px-2 py-2 sm:px-3 ${href === '#tecnologias' ? 'max-[430px]:hidden' : ''}`}>
+            <a key={href} href={href} aria-current={atual === href ? 'true' : undefined} className={`relative px-2 py-2 sm:px-3 ${href === '#tecnologias' ? 'max-[430px]:hidden' : ''}`}>
               <span className="rolo" data-texto={nome}>
                 <span>{nome}</span>
               </span>

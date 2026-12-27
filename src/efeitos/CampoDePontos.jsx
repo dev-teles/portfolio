@@ -7,7 +7,7 @@ const VELOCIDADE = 620; // px por segundo
 const VIDA = 2.4;
 
 /**
- * Pontos de impressão ao fundo: crescem perto do mouse, e cada mudança de `pulso` solta uma onda.
+ * Pontos de impressão ao fundo: crescem perto do mouse. Cada clique e cada mudança de `pulso` soltam uma onda.
  * Só desenha enquanto algo se mexe.
  */
 export default function CampoDePontos({ pulso, origem = [0.5, 0.5] }) {
@@ -84,9 +84,15 @@ export default function CampoDePontos({ pulso, origem = [0.5, 0.5] }) {
 
     soltarOnda.current = (x, y) => {
       if (parado) return;
+      if (ondas.length > 4) ondas.shift();
       ondas.push({ x: x * area.clientWidth, y: y * area.clientHeight, inicio: performance.now() });
       pedir();
     };
+    const aoClicar = (e) => {
+      const r = area.getBoundingClientRect();
+      soltarOnda.current((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    };
+    area.addEventListener('pointerdown', aoClicar);
     const observador = new ResizeObserver(medir);
     observador.observe(area);
     if (!parado && temMouse()) {
@@ -96,6 +102,7 @@ export default function CampoDePontos({ pulso, origem = [0.5, 0.5] }) {
     return () => {
       cancelAnimationFrame(quadro);
       observador.disconnect();
+      area.removeEventListener('pointerdown', aoClicar);
       area.removeEventListener('pointermove', aoMover);
       area.removeEventListener('pointerleave', aoSair);
     };

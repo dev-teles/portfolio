@@ -498,6 +498,69 @@ a:focus-visible > .rolo::after {
   }
 }
 
+.tecnologias .apagada {
+  opacity: 0.35;
+}
+.tecnologias .ligada .tecnologia-nome {
+  color: var(--destaque);
+}
+
+.marca-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.28);
+  opacity: 0;
+}
+.voltar {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 14;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  outline-color: #c4161c;
+  transform: translateY(0.75rem);
+  opacity: 0;
+  visibility: hidden;
+}
+/* No computador, cabe na margem, sem cobrir o texto. */
+@media (min-width: 75rem) {
+  .voltar {
+    right: 0.2rem;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+.voltar-visivel {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+}
+.voltar-anel {
+  stroke-dasharray: 1;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marca-menu {
+    transition:
+      transform 0.4s cubic-bezier(0.3, 0.9, 0.3, 1),
+      width 0.4s cubic-bezier(0.3, 0.9, 0.3, 1),
+      opacity 0.25s;
+  }
+  .voltar {
+    transition:
+      transform 0.3s,
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+}
+
 .tecnologias li {
   transition: opacity 0.25s;
 }
@@ -507,9 +570,6 @@ a:focus-visible > .rolo::after {
     color 0.25s;
 }
 @media (hover: hover) {
-  .tecnologias:has(li:hover) li:not(:hover) {
-    opacity: 0.45;
-  }
   .tecnologias li:hover .tecnologia-nome {
     color: var(--destaque);
     transform: translateX(0.4rem);
@@ -556,6 +616,25 @@ a:focus-visible > .rolo::after {
     clip-path: inset(-5% -5% -25% -5%);
   }
 }
+/* A imagem se forma com pontos que crescem até se juntarem, como em uma foto impressa. */
+@property --ponto {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@keyframes pontilhar {
+  from {
+    --ponto: 0%;
+  }
+  to {
+    --ponto: 100%;
+  }
+}
+@keyframes completar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
 @keyframes brotar {
   from {
     transform: scale(0);
@@ -593,7 +672,13 @@ a:focus-visible > .rolo::after {
       animation-timeline: view();
       animation-range: entry 60% cover 30%;
     }
-    .projeto-imagem,
+    .projeto-imagem {
+      mask: radial-gradient(circle, #000 var(--ponto), transparent calc(var(--ponto) + 6%)) 0 0 / 14px 14px;
+      mask-clip: no-clip;
+      animation: pontilhar linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 100%;
+    }
     .foto-impressa {
       animation: imprimir linear both;
       animation-timeline: view();
@@ -602,7 +687,11 @@ a:focus-visible > .rolo::after {
     .linha-tempo::before {
       animation: descer linear both;
       animation-timeline: view();
-      animation-range: entry 30% cover 55%;
+      animation-range: entry 10% cover 35%;
+    }
+    .voltar-anel {
+      animation: completar linear both;
+      animation-timeline: scroll(root);
     }
     .progresso {
       animation: avancar linear both;

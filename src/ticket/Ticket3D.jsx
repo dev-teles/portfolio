@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { avancar, criarPapel, largar, mover, reiniciar, segurar, soprar } from './papel';
-import { carregarFontes, desenharTicket, desenharVerso } from './desenhar';
+import { carregarFontes, desenharCarimbo, desenharTicket, desenharVerso } from './desenhar';
 
 const TOPO = 1.72;
 const FRENTE = 0.66;
@@ -56,6 +56,7 @@ function criarCena() {
     fase: 'esperando',
     relogio: 0,
     proximo: null,
+    carimbo: null,
   };
 }
 
@@ -67,7 +68,7 @@ function descartar(cena) {
   for (const item of [cena.geometria, cena.texFrente, cena.texVerso, cena.corpo]) item.dispose();
 }
 
-function Papel({ ticket }) {
+function Papel({ ticket, carimbado }) {
   const cena = useMemo(() => criarCena(), []);
   const refCena = useRef(cena);
   const { invalidate, camera, gl } = useThree();
@@ -95,6 +96,18 @@ function Papel({ ticket }) {
       vivo = false;
     };
   }, [ticket, invalidate]);
+
+  // Chamado enviado: carimba o papel, que balança com a batida.
+  useEffect(() => {
+    if (!carimbado) return;
+    const c = refCena.current;
+    c.carimbo = ticket.numero;
+    if (c.fase !== 'imprimindo' && c.fase !== 'pronto') return;
+    desenharCarimbo(c.frente);
+    c.texFrente.needsUpdate = true;
+    soprar(c.papel, 0.5, -1.2, 0, -0.09);
+    invalidate();
+  }, [carimbado, ticket, invalidate]);
 
   // Arrastar continua valendo fora do papel, por isso escuta a janela.
   useEffect(() => {
@@ -159,6 +172,7 @@ function Papel({ ticket }) {
     if (c.fase === 'trocando') {
       reiniciar(papel);
       desenharTicket(c.frente, c.proximo);
+      if (c.carimbo === c.proximo.numero) desenharCarimbo(c.frente);
       c.texFrente.needsUpdate = true;
       c.fase = 'imprimindo';
       c.relogio = 0;
@@ -242,7 +256,7 @@ function Impressora({ corpo, refGrupo, refLuz }) {
   );
 }
 
-export default function Ticket3D({ ticket }) {
+export default function Ticket3D({ ticket, carimbado }) {
   return (
     <Canvas
       aria-hidden="true"
@@ -270,7 +284,7 @@ export default function Ticket3D({ ticket }) {
         <planeGeometry args={[20, 20]} />
         <shadowMaterial opacity={0.28} />
       </mesh>
-      <Papel ticket={ticket} />
+      <Papel ticket={ticket} carimbado={carimbado} />
     </Canvas>
   );
 }

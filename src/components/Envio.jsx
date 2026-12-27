@@ -4,7 +4,7 @@ import { confete } from '../efeitos/confete';
 import { validarEmail } from '../ticket/chamado';
 
 /** Envia o ticket impresso por e-mail, ou copia o texto para o LinkedIn. */
-export default function Envio({ texto }) {
+export default function Envio({ texto, aoEnviar }) {
   const [email, setEmail] = useState('');
   const [fase, setFase] = useState('pronto'); // pronto, enviando ou enviado
   const [erro, setErro] = useState(null);
@@ -28,6 +28,7 @@ export default function Envio({ texto }) {
       if (!r.ok) throw new Error(String(r.status));
       confete(formulario);
       setFase('enviado');
+      aoEnviar();
     } catch {
       setFase('pronto');
       setErro('Não foi possível enviar agora. Tente de novo ou use o LinkedIn.');

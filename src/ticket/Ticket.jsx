@@ -22,14 +22,14 @@ class Reserva extends Component {
   }
 }
 
-export default function Ticket({ ticket }) {
+export default function Ticket({ ticket, carimbado }) {
   const em3D = useSyncExternalStore(assinar, () => window.matchMedia(CONSULTA).matches && temWebGL());
-  const plano = <TicketPlano ticket={ticket} />;
+  const plano = <TicketPlano ticket={ticket} carimbado={carimbado} />;
   if (!em3D) return plano;
   return (
     <Reserva reserva={plano}>
       <Suspense fallback={null}>
-        <Ticket3D ticket={ticket} />
+        <Ticket3D ticket={ticket} carimbado={carimbado} />
       </Suspense>
     </Reserva>
   );

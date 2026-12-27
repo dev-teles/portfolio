@@ -7,6 +7,7 @@ import Trajetoria from './components/Trajetoria';
 import Contato from './components/Contato';
 import Fitas from './efeitos/Fitas';
 import Rolagem from './efeitos/Rolagem';
+import VoltarAoTopo from './efeitos/VoltarAoTopo';
 import Tunel from './efeitos/Tunel';
 
 export default function Portfolio() {
@@ -26,6 +27,7 @@ export default function Portfolio() {
         <Trajetoria />
       </main>
       <Contato />
+      <VoltarAoTopo />
     </MotionConfig>
   );
 }

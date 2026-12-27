@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { SplitText, gsap, useGSAP } from './gsap';
 import { menosMovimento } from './movimento';
 
-/** Parágrafo que aparece com a rolagem: linha por linha ou, com `palavras`, acendendo palavra por palavra. */
+/** Parágrafo que aparece ao entrar na tela: linha por linha ou, com `palavras`, acendendo palavra por palavra. */
 export default function Revelar({ palavras = false, className, children }) {
   const ref = useRef(null);
 
@@ -13,9 +13,10 @@ export default function Revelar({ palavras = false, className, children }) {
         const { words } = SplitText.create(ref.current, { type: 'words', aria: 'none' });
         gsap.from(words, {
           opacity: 0.18,
-          stagger: 0.1,
+          duration: 0.2,
+          stagger: { amount: 0.35 },
           ease: 'none',
-          scrollTrigger: { trigger: ref.current, start: 'top 85%', end: 'bottom 55%', scrub: 0.5 },
+          scrollTrigger: { trigger: ref.current, start: 'top 95%', once: true },
         });
         return;
       }

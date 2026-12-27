@@ -11,6 +11,7 @@ export default function Abertura() {
   const [ticket, setTicket] = useState(INICIAL);
   const [texto, setTexto] = useState('');
   const [erro, setErro] = useState(null);
+  const [enviado, setEnviado] = useState(null); // número do ticket que já foi enviado
 
   const imprimir = (e) => {
     e.preventDefault();
@@ -22,7 +23,7 @@ export default function Abertura() {
   };
 
   return (
-    <section className="abertura bg-marca text-white">
+    <section id="inicio" className="abertura bg-marca text-white">
       <CampoDePontos pulso={ticket.numero} origem={[0.72, 0.3]} />
       <div className="faixa abertura-grade">
         <div className="abertura-texto">
@@ -36,7 +37,7 @@ export default function Abertura() {
         </div>
 
         <div className="abertura-ticket">
-          <Ticket ticket={ticket} />
+          <Ticket ticket={ticket} carimbado={enviado === ticket.numero} />
         </div>
 
         <div className="abertura-form">
@@ -70,7 +71,7 @@ export default function Abertura() {
               {descreverTicket(ticket)}
             </p>
           </form>
-          {ticket !== INICIAL && <Envio key={ticket.numero} texto={ticket.texto} />}
+          {ticket !== INICIAL && <Envio key={ticket.numero} texto={ticket.texto} aoEnviar={() => setEnviado(ticket.numero)} />}
         </div>
       </div>
     </section>

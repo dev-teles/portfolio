@@ -100,5 +100,24 @@ export function desenharTicket(canvas, { numero, texto }) {
   ctx.fillText('Escrito no portfólio.', MARGEM, 1452);
 }
 
+/** Carimbo de "Enviado" por cima do ticket já desenhado. */
+export function desenharCarimbo(canvas) {
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.translate(765, 1335);
+  ctx.rotate(-0.16);
+  ctx.globalAlpha = 0.88;
+  ctx.strokeStyle = ctx.fillStyle = '#c4161c';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(-172, -68, 344, 136);
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-158, -54, 316, 108);
+  ctx.font = `800 84px ${TITULO}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Enviado', 0, 5, 290);
+  ctx.restore();
+}
+
 export const descreverTicket = ({ numero, texto }) =>
   `Ticket ${numeroDoTicket(numero)} impresso. Chamado: ${limparChamado(texto)}.`;
