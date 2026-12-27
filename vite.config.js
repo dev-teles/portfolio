@@ -2,6 +2,14 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+const VARIAVEIS = ['RESEND_API_KEY', 'CHAMADO_PARA', 'CHAMADO_DE']
+
+/** Lê o .env.local do zero: valores antigos em process.env teriam prioridade sobre o arquivo. */
+function lerVariaveis(mode) {
+  for (const nome of VARIAVEIS) delete process.env[nome]
+  return loadEnv(mode, import.meta.dirname, '')
+}
+
 /** Em desenvolvimento, atende /api/chamado como a Vercel faz em produção. */
 function apiLocal(env) {
   return {
@@ -13,7 +21,7 @@ function apiLocal(env) {
             res.statusCode = 405
             return res.end()
           }
-          for (const nome of ['RESEND_API_KEY', 'CHAMADO_PARA', 'CHAMADO_DE']) process.env[nome] = env[nome] ?? ''
+          for (const nome of VARIAVEIS) process.env[nome] = env[nome] ?? ''
           const { POST } = await server.ssrLoadModule('/api/chamado.js')
           const partes = []
           for await (const parte of req) partes.push(parte)
@@ -37,6 +45,6 @@ function apiLocal(env) {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), apiLocal(loadEnv(mode, import.meta.dirname, ''))],
+  plugins: [react(), tailwindcss(), apiLocal(lerVariaveis(mode))],
   base: '/',
 }))
