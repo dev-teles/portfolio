@@ -25,12 +25,13 @@ npm run dev
 | `src/data/conteudo.js` | Projetos, tecnologias, trajetória e links |
 | `src/ticket/` | Ticket: física, desenho, versão 3D e versão plana |
 | `api/chamado.js` | Envio do chamado por e-mail |
+| `src/efeitos/` | Efeitos visuais e rolagem |
 | `src/components/` | Seções da página |
 | `src/index.css` | Cores, tipografia e layout |
 
 ## Feito com
 
-React, Tailwind CSS, Motion, React Three Fiber e Vite.
+React, Tailwind CSS, Motion, GSAP, Lenis, Paper Shaders, React Three Fiber e Vite.
 
 O 3D só é baixado em computadores. Celulares, navegadores sem WebGL e quem prefere menos movimento recebem o ticket plano. O chamado só sai do navegador se o visitante clicar em enviar.
 

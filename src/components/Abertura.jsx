@@ -3,7 +3,6 @@ import Ticket from '../ticket/Ticket';
 import { MAXIMO, limparChamado, validarChamado } from '../ticket/chamado';
 import { descreverTicket } from '../ticket/desenhar';
 import CampoDePontos from '../efeitos/CampoDePontos';
-import TituloElastico from '../efeitos/TituloElastico';
 import Envio from './Envio';
 
 const INICIAL = { numero: 1, texto: 'Preciso de um desenvolvedor full-stack para o time' };
@@ -27,7 +26,9 @@ export default function Abertura() {
       <CampoDePontos pulso={ticket.numero} origem={[0.72, 0.3]} />
       <div className="faixa abertura-grade">
         <div className="abertura-texto">
-          <TituloElastico linhas={['Lucas', 'Teles']} className="titulo text-[clamp(4.5rem,13vw,11.5rem)]" />
+          <h1 className="titulo text-[clamp(4.5rem,13vw,11.5rem)]">
+            <span className="nome-linha">Lucas</span> <span className="nome-linha">Teles</span>
+          </h1>
           <p className="mt-6 max-w-[34ch] text-xl leading-snug sm:text-2xl">
             Desenvolvedor full-stack em Cabo Frio, RJ. Trabalho no suporte de TI e crio sistemas para os problemas que
             chegam até mim.

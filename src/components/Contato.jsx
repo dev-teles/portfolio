@@ -1,13 +1,14 @@
 import { links } from '../data/conteudo';
-import CampoDePontos from '../efeitos/CampoDePontos';
+import FundoVivo from '../efeitos/FundoVivo';
 import Magnetico from '../efeitos/Magnetico';
 
 export default function Contato() {
   return (
     <footer id="contato" className="relative overflow-clip bg-marca text-white">
-      <CampoDePontos />
+      <div aria-hidden="true" className="picote" />
+      <FundoVivo cor="rgba(0, 0, 0, 0.26)" />
       <div className="faixa relative py-20 sm:py-28">
-        <h2 className="titulo encorpar max-w-[12ch] text-[clamp(3.75rem,11vw,9rem)]">Tem um chamado para mim?</h2>
+        <h2 className="titulo titulo-impresso max-w-[12ch] text-[clamp(3.75rem,11vw,9rem)]">Tem um chamado para mim?</h2>
         <p className="mt-6 max-w-[44ch] text-xl sm:text-2xl">
           Fale comigo sobre vagas e projetos de desenvolvimento.
         </p>

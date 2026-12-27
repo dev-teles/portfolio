@@ -1,14 +1,9 @@
 import { Component, Suspense, lazy, useSyncExternalStore } from 'react';
+import { temWebGL } from '../efeitos/movimento';
 import TicketPlano from './TicketPlano';
 
 const Ticket3D = lazy(() => import('./Ticket3D'));
 const CONSULTA = '(min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference)';
-
-let webgl;
-function temWebGL() {
-  webgl ??= Boolean(document.createElement('canvas').getContext('webgl2'));
-  return webgl;
-}
 
 function assinar(avisar) {
   const m = window.matchMedia(CONSULTA);

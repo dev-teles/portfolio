@@ -42,6 +42,9 @@
     scroll-behavior: smooth;
     scroll-padding-top: 4rem;
   }
+  html.lenis {
+    scroll-behavior: auto; /* a rolagem suave fica por conta do Lenis */
+  }
   body {
     background: var(--fundo);
     color: var(--texto);
@@ -269,7 +272,7 @@
   position: relative;
   z-index: 2;
   height: clamp(9.5rem, 19vw, 16rem);
-  margin-block: clamp(-5rem, -5vw, -2rem) 0;
+  margin-top: clamp(-7rem, -8vw, -4rem);
   overflow-x: clip;
 }
 .fita {
@@ -286,8 +289,8 @@
   transform: translateY(-50%) rotate(-2.5deg);
   box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.3);
 }
-.fita-preta {
-  background: #000;
+.fita-vermelha {
+  background: #c4161c;
   top: 66%;
   color: #fff;
   transform: translateY(-50%) rotate(2deg);
@@ -302,13 +305,205 @@
   white-space: nowrap;
 }
 
+/* Palco preso à tela enquanto a rolagem conta a história. */
+.tunel {
+  position: relative;
+  height: 190vh;
+  background: #000;
+  color: #fff;
+}
+.tunel-palco {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100svh;
+  place-items: center;
+  overflow: hidden;
+}
+.tunel-frase {
+  position: relative;
+  font-size: clamp(4.4rem, 17vw, 17rem);
+  text-align: center;
+}
+.tunel-frase > span {
+  display: block;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tunel {
+    height: auto;
+  }
+  .tunel-palco {
+    position: relative;
+    height: 70svh;
+  }
+}
+
+.etiqueta {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 15;
+  display: grid;
+  height: 2.1rem;
+  padding-inline: 0.9rem;
+  place-items: center;
+  border-radius: 2px;
+  background: #c4161c;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  pointer-events: none;
+  transform: scale(0);
+}
+
+/* Luz que acompanha o mouse */
+.luz {
+  position: relative;
+}
+.luz::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(clamp(1.25rem, 4vw, 3rem) * -1);
+  background: radial-gradient(26rem circle at calc(var(--mx, 50%) + clamp(1.25rem, 4vw, 3rem)) var(--my, 50%), color-mix(in srgb, var(--destaque) 17%, transparent), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.cartao-luz {
+  position: relative;
+  isolation: isolate;
+  padding: 1.75rem;
+  background: var(--linha);
+}
+.cartao-luz::before,
+.cartao-luz::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+/* A luz fica na camada de trás e aparece como uma borda acesa em volta do miolo. */
+.cartao-luz::before {
+  inset: 0;
+  background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 50%), var(--destaque), transparent 75%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.cartao-luz::after {
+  inset: 2px;
+  background: var(--fundo);
+}
+@media (hover: hover) {
+  .luz:hover::before,
+  .cartao-luz:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Borda de papel destacado no alto do contato */
+.picote {
+  position: absolute;
+  z-index: 1;
+  inset: -1px 0 auto;
+  height: 1.1rem;
+  background: var(--fundo);
+  mask: conic-gradient(from -45deg at bottom, #000 90deg, transparent 0) 50% 0 / 2.2rem 100%;
+}
+
+.linha-ponto {
+  position: relative;
+}
+.linha-ponto::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  left: calc(-1.75rem - 6px);
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--destaque);
+  border-radius: 50%;
+  background: var(--fundo);
+}
+
+/* Reflexo que atravessa os botões */
+.botao,
+.abertura-form button {
+  position: relative;
+  overflow: hidden;
+}
+.botao::after,
+.abertura-form button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  mix-blend-mode: difference;
+  pointer-events: none;
+  transform: translateX(-110%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .botao:hover::after,
+  .abertura-form button:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.7s ease-out;
+  }
+}
+
+.nome-linha {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nome-linha {
+    animation: sair-impresso 0.45s steps(12) both 0.05s;
+  }
+  .nome-linha + .nome-linha {
+    animation-delay: 0.4s;
+  }
+}
+
+/* Texto do menu que rola para dar lugar a uma cópia. */
+.rolo {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.rolo > span {
+  display: block;
+}
+.rolo > span,
+.rolo::after {
+  transition: transform 0.4s cubic-bezier(0.6, 0, 0.1, 1);
+}
+.rolo::after {
+  content: attr(data-texto) / "";
+  position: absolute;
+  inset: 0;
+  transform: translateY(101%);
+}
+a:hover > .rolo > span,
+a:focus-visible > .rolo > span {
+  transform: translateY(-101%);
+}
+a:hover > .rolo::after,
+a:focus-visible > .rolo::after {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rolo > span,
+  .rolo::after {
+    transition: none;
+  }
+}
+
 .tecnologias li {
   transition: opacity 0.25s;
 }
 .tecnologia-nome {
-  font-stretch: 100%;
   transition:
-    font-stretch 0.35s cubic-bezier(0.2, 0.9, 0.3, 1),
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1),
     color 0.25s;
 }
 @media (hover: hover) {
@@ -317,7 +512,7 @@
   }
   .tecnologias li:hover .tecnologia-nome {
     color: var(--destaque);
-    font-stretch: 125%;
+    transform: translateX(0.4rem);
   }
 }
 
@@ -352,10 +547,18 @@
   transform-origin: left;
 }
 
-@keyframes encorpar {
+/* O texto sai pronto, de cima para baixo, como na impressora. As letras não mudam de forma. */
+@keyframes sair-impresso {
   from {
-    font-weight: 100;
-    font-stretch: 62%;
+    clip-path: inset(-5% -5% 105% -5%);
+  }
+  to {
+    clip-path: inset(-5% -5% -25% -5%);
+  }
+}
+@keyframes brotar {
+  from {
+    transform: scale(0);
   }
 }
 @keyframes imprimir {
@@ -380,10 +583,15 @@
 /* Movimentos presos à rolagem. Onde o navegador não os conhece, tudo aparece já pronto. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .encorpar {
-      animation: encorpar linear both;
+    .titulo-impresso {
+      animation: sair-impresso linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 38%;
+      animation-range: entry 40% cover 28%;
+    }
+    .linha-ponto::before {
+      animation: brotar linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 30%;
     }
     .projeto-imagem,
     .foto-impressa {

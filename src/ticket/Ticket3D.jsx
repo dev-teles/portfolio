@@ -71,6 +71,8 @@ function Papel({ ticket }) {
   const cena = useMemo(() => criarCena(), []);
   const refCena = useRef(cena);
   const { invalidate, camera, gl } = useThree();
+  const impressora = useRef(null);
+  const luz = useRef(null);
 
   useEffect(() => () => descartar(cena), [cena]);
 
@@ -171,6 +173,13 @@ function Papel({ ticket }) {
       if (t === 1) c.fase = 'pronto';
     }
 
+    // Enquanto imprime, a impressora treme de leve e a luz pisca.
+    const imprimindo = c.fase === 'imprimindo';
+    const tremor = imprimindo ? 0.008 : 0;
+    impressora.current.position.x = Math.sin(c.relogio * 95) * tremor;
+    impressora.current.position.y = TOPO + 0.36 + Math.sin(c.relogio * 71) * tremor;
+    luz.current.color.set(imprimindo && Math.sin(c.relogio * 18) > 0 ? '#ffd23f' : '#5df08a');
+
     const energia = avancar(papel, dt);
     c.geometria.attributes.position.needsUpdate = true;
     c.geometria.computeVertexNormals();
@@ -205,14 +214,14 @@ function Papel({ ticket }) {
       <mesh geometry={cena.geometria} frustumCulled={false}>
         <meshStandardMaterial map={cena.texVerso} alphaTest={0.5} roughness={0.9} side={THREE.BackSide} />
       </mesh>
-      <Impressora corpo={cena.corpo} />
+      <Impressora corpo={cena.corpo} refGrupo={impressora} refLuz={luz} />
     </>
   );
 }
 
-function Impressora({ corpo }) {
+function Impressora({ corpo, refGrupo, refLuz }) {
   return (
-    <group position={[0, TOPO + 0.36, 0]}>
+    <group ref={refGrupo} position={[0, TOPO + 0.36, 0]}>
       <mesh geometry={corpo} castShadow>
         <meshStandardMaterial color="#1d1d1f" roughness={0.42} metalness={0.15} />
       </mesh>
@@ -227,7 +236,7 @@ function Impressora({ corpo }) {
       </mesh>
       <mesh position={[1.3, 0.22, 0.605]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.045, 0.045, 0.03, 20]} />
-        <meshBasicMaterial color="#5df08a" />
+        <meshBasicMaterial ref={refLuz} color="#5df08a" />
       </mesh>
     </group>
   );

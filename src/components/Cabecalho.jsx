@@ -16,8 +16,10 @@ export default function Cabecalho() {
       <div className="faixa flex items-center justify-between gap-4 py-3">
         <nav aria-label="Seções" className="-mx-2 flex flex-wrap text-[0.95rem] sm:text-base">
           {secoes.map(([href, nome]) => (
-            <a key={href} href={href} className={`px-2 py-2 underline-offset-4 hover:underline sm:px-3 ${href === '#tecnologias' ? 'max-[430px]:hidden' : ''}`}>
-              {nome}
+            <a key={href} href={href} className={`px-2 py-2 sm:px-3 ${href === '#tecnologias' ? 'max-[430px]:hidden' : ''}`}>
+              <span className="rolo" data-texto={nome}>
+                <span>{nome}</span>
+              </span>
             </a>
           ))}
         </nav>

@@ -2,7 +2,10 @@ import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { AnimatePresence, LayoutGroup, motion, useMotionValue, useSpring } from 'motion/react';
 import { projetos } from '../data/conteudo';
+import Etiqueta from '../efeitos/Etiqueta';
+import Revelar from '../efeitos/Revelar';
 import { menosMovimento, temMouse } from '../efeitos/movimento';
+import { seguirLuz } from '../efeitos/holofote';
 
 /** Posição na página sem contar as animações em andamento. */
 function topoNaPagina(elemento) {
@@ -34,7 +37,7 @@ function Projeto({ projeto, aberto, aoClicar }) {
   };
 
   return (
-    <motion.li layout="position" transition={mola} className="border-t border-linha py-6 sm:py-8">
+    <motion.li layout="position" transition={mola} onPointerMove={seguirLuz} className="luz border-t border-linha py-6 sm:py-8">
       <div className={`projeto ${aberto ? 'projeto-aberto' : ''}`} onPointerMove={inclinar} onPointerLeave={endireitar}>
         <motion.div layout="position" transition={mola} className="projeto-topo">
           <h3 className="titulo text-4xl sm:text-6xl">
@@ -118,10 +121,10 @@ export default function Projetos() {
 
   return (
     <section id="projetos" className="faixa py-20 sm:py-28">
-      <h2 className="titulo encorpar text-6xl sm:text-8xl">Projetos</h2>
-      <p className="mt-4 mb-12 max-w-[52ch] text-lg text-suave">
+      <h2 className="titulo titulo-impresso text-6xl sm:text-8xl">Projetos</h2>
+      <Revelar className="mt-4 mb-12 max-w-[52ch] text-lg text-suave">
         O problema, a solução e o código de cada um. As telas usam dados fictícios.
-      </p>
+      </Revelar>
       <LayoutGroup>
         <ul className="border-b border-linha [overflow-anchor:none]">
           {projetos.map((p) => (
@@ -134,6 +137,7 @@ export default function Projetos() {
           ))}
         </ul>
       </LayoutGroup>
+      <Etiqueta />
     </section>
   );
 }

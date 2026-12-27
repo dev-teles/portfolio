@@ -27,7 +27,7 @@ export default function Fitas() {
   const volta = useTransform(suave, [0, 1], ['-33%', '-3%']);
   return (
     <div ref={ref} aria-hidden="true" className="fitas">
-      <Fita itens={NOMES} x={parado ? 0 : volta} className="fita-preta" />
+      <Fita itens={NOMES} x={parado ? 0 : volta} className="fita-vermelha" />
       <Fita itens={FERRAMENTAS} x={parado ? 0 : ida} className="fita-papel" />
     </div>
   );
