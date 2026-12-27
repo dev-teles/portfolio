@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useMotionValue, useSpring } from 'motion/react';
 import { projetos } from '../data/conteudo';
+import { menosMovimento, temMouse } from '../efeitos/movimento';
 
 /** Posição na página sem contar as animações em andamento. */
 function topoNaPagina(elemento) {
@@ -11,13 +12,30 @@ function topoNaPagina(elemento) {
 }
 
 const mola = { type: 'spring', stiffness: 260, damping: 32 };
+const molaInclinar = { stiffness: 170, damping: 16 };
+const limitar = (v) => Math.max(-0.5, Math.min(0.5, v));
 
 function Projeto({ projeto, aberto, aoClicar }) {
   const { id, nome, resumo, problema, solucao, tecnologias, imagem, codigo } = projeto;
+  const foto = useRef(null);
+  const rotateX = useSpring(useMotionValue(0), molaInclinar);
+  const rotateY = useSpring(useMotionValue(0), molaInclinar);
+
+  // A imagem se inclina na direção do mouse, mesmo quando ele está no resto da linha.
+  const inclinar = (e) => {
+    if (!foto.current || menosMovimento() || !temMouse()) return;
+    const r = foto.current.getBoundingClientRect();
+    rotateY.set(limitar((e.clientX - r.left) / r.width - 0.5) * 16);
+    rotateX.set(limitar((e.clientY - r.top) / r.height - 0.5) * -12);
+  };
+  const endireitar = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
 
   return (
     <motion.li layout="position" transition={mola} className="border-t border-linha py-6 sm:py-8">
-      <div className={`projeto ${aberto ? 'projeto-aberto' : ''}`}>
+      <div className={`projeto ${aberto ? 'projeto-aberto' : ''}`} onPointerMove={inclinar} onPointerLeave={endireitar}>
         <motion.div layout="position" transition={mola} className="projeto-topo">
           <h3 className="titulo text-4xl sm:text-6xl">
             <button
@@ -36,7 +54,9 @@ function Projeto({ projeto, aberto, aoClicar }) {
 
         {imagem && (
           <motion.img
+            ref={foto}
             layout
+            style={{ rotateX, rotateY, transformPerspective: 900 }}
             transition={mola}
             src={imagem.src}
             width={imagem.largura}
@@ -98,7 +118,7 @@ export default function Projetos() {
 
   return (
     <section id="projetos" className="faixa py-20 sm:py-28">
-      <h2 className="titulo text-6xl sm:text-8xl">Projetos</h2>
+      <h2 className="titulo encorpar text-6xl sm:text-8xl">Projetos</h2>
       <p className="mt-4 mb-12 max-w-[52ch] text-lg text-suave">
         O problema, a solução e o código de cada um. As telas usam dados fictícios.
       </p>

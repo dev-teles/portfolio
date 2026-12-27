@@ -39,6 +39,7 @@ export default function Cabecalho() {
           </svg>
         </button>
       </div>
+      <div aria-hidden="true" className="progresso" />
     </header>
   );
 }

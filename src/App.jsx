@@ -5,6 +5,7 @@ import Projetos from './components/Projetos';
 import Tecnologias from './components/Tecnologias';
 import Trajetoria from './components/Trajetoria';
 import Contato from './components/Contato';
+import Fitas from './efeitos/Fitas';
 
 export default function Portfolio() {
   return (
@@ -15,6 +16,7 @@ export default function Portfolio() {
       <Cabecalho />
       <main>
         <Abertura />
+        <Fitas />
         <Projetos />
         <Tecnologias />
         <Trajetoria />

@@ -131,12 +131,14 @@
 
   /* Abertura */
   .abertura {
+    position: relative;
     overflow: clip;
   }
   .abertura input {
     outline-color: #fff;
   }
   .abertura-grade {
+    position: relative;
     display: grid;
     gap: 2.5rem;
     padding-block: 2.5rem 3.5rem;
@@ -250,6 +252,153 @@
     }
     .projeto-aberto .projeto-imagem ~ .projeto-detalhes {
       grid-column: 2;
+    }
+  }
+}
+
+/* Efeitos */
+.campo-pontos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fitas {
+  position: relative;
+  z-index: 2;
+  height: clamp(9.5rem, 19vw, 16rem);
+  margin-block: clamp(-5rem, -5vw, -2rem) 0;
+  overflow-x: clip;
+}
+.fita {
+  position: absolute;
+  top: 50%;
+  left: -5%;
+  width: 110%;
+  overflow: hidden;
+}
+.fita-papel {
+  background: #fff;
+  top: 38%;
+  color: #000;
+  transform: translateY(-50%) rotate(-2.5deg);
+  box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.3);
+}
+.fita-preta {
+  background: #000;
+  top: 66%;
+  color: #fff;
+  transform: translateY(-50%) rotate(2deg);
+}
+.fita-trilho {
+  display: flex;
+  width: max-content;
+  gap: 0.7em;
+  padding-block: 0.32em;
+  font-size: clamp(1.9rem, 4.2vw, 3.6rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tecnologias li {
+  transition: opacity 0.25s;
+}
+.tecnologia-nome {
+  font-stretch: 100%;
+  transition:
+    font-stretch 0.35s cubic-bezier(0.2, 0.9, 0.3, 1),
+    color 0.25s;
+}
+@media (hover: hover) {
+  .tecnologias:has(li:hover) li:not(:hover) {
+    opacity: 0.45;
+  }
+  .tecnologias li:hover .tecnologia-nome {
+    color: var(--destaque);
+    font-stretch: 125%;
+  }
+}
+
+.projeto-imagem {
+  transition: box-shadow 0.3s;
+}
+@media (hover: hover) {
+  .projeto:hover .projeto-imagem {
+    box-shadow: 0 1.2rem 2.4rem rgb(0 0 0 / 0.28);
+  }
+}
+
+.linha-tempo {
+  position: relative;
+  padding-left: 1.75rem;
+}
+.linha-tempo::before {
+  content: "";
+  position: absolute;
+  inset: 0.6rem auto 0 0;
+  width: 4px;
+  background: var(--destaque);
+  transform-origin: top;
+}
+
+.progresso {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@keyframes encorpar {
+  from {
+    font-weight: 100;
+    font-stretch: 62%;
+  }
+}
+@keyframes imprimir {
+  from {
+    clip-path: inset(0 -4rem 100% -4rem);
+  }
+  to {
+    clip-path: inset(-4rem);
+  }
+}
+@keyframes descer {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes avancar {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Movimentos presos à rolagem. Onde o navegador não os conhece, tudo aparece já pronto. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .encorpar {
+      animation: encorpar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 38%;
+    }
+    .projeto-imagem,
+    .foto-impressa {
+      animation: imprimir linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 95%;
+    }
+    .linha-tempo::before {
+      animation: descer linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 55%;
+    }
+    .progresso {
+      animation: avancar linear both;
+      animation-timeline: scroll(root);
     }
   }
 }

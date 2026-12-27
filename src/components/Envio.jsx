@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { links } from '../data/conteudo';
+import { confete } from '../efeitos/confete';
 import { validarEmail } from '../ticket/chamado';
 
 /** Envia o ticket impresso por e-mail, ou copia o texto para o LinkedIn. */
@@ -15,7 +16,8 @@ export default function Envio({ texto }) {
     const problema = validarEmail(email);
     setErro(problema);
     if (problema) return;
-    const site = new FormData(e.currentTarget).get('site');
+    const formulario = e.currentTarget;
+    const site = new FormData(formulario).get('site');
     setFase('enviando');
     try {
       const r = await fetch('/api/chamado', {
@@ -24,6 +26,7 @@ export default function Envio({ texto }) {
         body: JSON.stringify({ texto, email, site }),
       });
       if (!r.ok) throw new Error(String(r.status));
+      confete(formulario);
       setFase('enviado');
     } catch {
       setFase('pronto');
